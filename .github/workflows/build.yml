@@ -68,7 +68,7 @@ jobs:
       - name: Start server and check LogicLib
         run: |
           chmod +x ci/server-test.sh
-          ci/server-test.sh server "LogicLib self-test passed on Minecraft" -- java -Xmx1500M -jar paper.jar nogui
+          ci/server-test.sh server "LogicLib self-test passed on Minecraft.*particle types: yes" -- java -Xmx1500M -jar paper.jar nogui
           grep -h "LogicLib self-test" server/server.log
 
   # After every test passes: print the jar's checksum and base64 so Claude

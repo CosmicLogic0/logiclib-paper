@@ -21,7 +21,7 @@ import java.util.logging.Logger;
  *   <li>{@link LogicVersion} - which Minecraft version the server runs (1.12.2 ... 26.x)</li>
  *   <li>{@link LogicConfigs} - config.yml with new keys added automatically; broken files are kept, not overwritten (0.2.0)</li>
  *   <li>{@link LogicText} - colored chat messages with a prefix</li>
- *   <li>{@link LogicParticles} - particle lines, boxes and circles that work on every version; {@code FAR} for big shapes (0.2.0)</li>
+ *   <li>{@link LogicParticles} - particle lines, boxes and circles that work on every version; {@code FAR} for big shapes (0.2.0); other particle types and dust sizes (0.3.0)</li>
  * </ul>
  */
 public final class LogicLibPlugin extends JavaPlugin {
@@ -62,6 +62,9 @@ public final class LogicLibPlugin extends JavaPlugin {
             far = "broken";
             bad.add("far particle call threw");
         }
+        // LR-018: particle types and sizes
+        String types = worlds.isEmpty() ? "no world" : LogicParticles.selfTestTypes(worlds.get(0));
+        if (types != null) bad.add("particle types: " + types);
         // LR-015: a broken config.yml is kept, not overwritten
         try {
             File dir = new File(getDataFolder(), "selftest-config");
@@ -88,7 +91,7 @@ public final class LogicLibPlugin extends JavaPlugin {
             bad.add("config check threw " + t);
         }
         if (bad.isEmpty()) {
-            getLogger().info("LogicLib self-test passed on Minecraft " + LogicVersion.current() + " (far particles: " + far + ", broken config kept: yes, type check: yes)");
+            getLogger().info("LogicLib self-test passed on Minecraft " + LogicVersion.current() + " (far particles: " + far + ", particle types: yes, broken config kept: yes, type check: yes)");
         } else {
             getLogger().warning("LogicLib self-test FAILED: " + String.join("; ", bad));
         }

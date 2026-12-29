@@ -13,10 +13,14 @@ final class ModernDust {
     }
 
     static void spawn(Player player, double x, double y, double z, Color color, boolean far) {
+        spawn(player, x, y, z, color, 1.0f, far);
+    }
+
+    static void spawn(Player player, double x, double y, double z, Color color, float size, boolean far) {
         if (DUST == null) {
             return;
         }
-        Particle.DustOptions dust = new Particle.DustOptions(color, 1.0f);
+        Particle.DustOptions dust = new Particle.DustOptions(color, size);
         if (far && FarParticles.spawn(player, DUST, x, y, z, 1, 0, 0, 0, 0, dust)) {
             return;
         }

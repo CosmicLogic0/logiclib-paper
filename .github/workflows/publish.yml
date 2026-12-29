@@ -1,27 +1,49 @@
-# Updates the Minecraft versions listed on an already uploaded LogicLib Plugin file (the jar itself doesn't change).
-# Only list versions that jar passed its tests on. Run by hand only. dry_run (default) changes nothing.
-# Needs the CURSEFORGE_TOKEN secret.
-name: Update CurseForge versions
+# Uploads the tested LogicLib Plugin jar to CurseForge (run + version), or updates the Minecraft versions of a file that
+# is already there (file_id + name). Only list versions that jar passed its tests on.
+# Run by hand only. dry_run (default) checks everything and changes nothing. Needs the CURSEFORGE_TOKEN secret.
+name: Publish to CurseForge
 on:
   workflow_dispatch:
     inputs:
       dry_run: {description: "Only check, don't change anything", default: 'true'}
-      file_id: {description: 'CurseForge file id', required: true}
-      name: {description: 'File name shown on CurseForge', required: true}
+      run: {description: 'New file: id of a green "Build and test" run to take the jar from', default: ''}
+      file_id: {description: 'Existing file: its CurseForge file id', default: ''}
+      name: {description: 'Existing file: name shown on CurseForge', default: ''}
       versions: {description: 'Bukkit versions (names as CurseForge lists them)', default: '1.12 1.16 1.18.2 1.19.2 1.20.1 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4 26.4.1'}
 permissions:
   contents: read
+  actions: read
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - env:
+          GH_TOKEN: ${{ github.token }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
+          RUN: ${{ inputs.run }}
           FILE_ID: ${{ inputs.file_id }}
           NAME: ${{ inputs.name }}
           VERSIONS: ${{ inputs.versions }}
         run: |
-          python3 -c "import json, os; e = os.environ; json.dump([dict(host='dev.bukkit.org', project=1805825, fileID=int(e['FILE_ID']), displayName=e['NAME'], versions=e['VERSIONS'].split())], open('plan.json', 'w'))"
+          if [ -n "$RUN" ]; then
+            C=$(gh run view "$RUN" --json conclusion,workflowName -q '.workflowName + ": " + .conclusion'); echo "run $RUN: $C"; test "$C" = "Build and test: success"
+            gh run download "$RUN" -D jars -n logiclib-paper-jar
+          fi
+          python3 - <<'PY'
+          import json, os, re
+          e = os.environ
+          p = dict(host='dev.bukkit.org', project=1805825, versions=e['VERSIONS'].split())
+          if e['RUN']:
+              v = re.search(r'^version=(.*)$', open('gradle.properties').read(), re.M).group(1).strip()
+              text = open('CHANGELOG.md', encoding='utf-8').read()
+              start = text.index('\n## ') + 1; end = text.find('\n## ', start)
+              assert text[start:].split('\n')[0] == f'## {v}', 'the newest changelog entry is not for ' + v
+              p.update(path=f'jars/logiclib-paper-{v}.jar', displayName=f'LogicLib Plugin {v}', changelog=text[start:end].strip() + '\n')
+              assert os.path.isfile(p['path']), p['path'] + ' is not in that run'
+          else:
+              p.update(fileID=int(e['FILE_ID']), displayName=e['NAME'])
+          json.dump([p], open('plan.json', 'w'))
+          PY
           python3 ci/curseforge.py

@@ -19,7 +19,7 @@ During development: run `gradlew publishToMavenLocal` here (add the `maven-publi
 | `LogicVersion` | `LogicVersion.current().isAtLeast(1, 20, 5)` |
 | `LogicConfigs` | `LogicConfigs.load(this)` loads config.yml and adds new keys |
 | `LogicText` | `LogicText.send(player, "&8[&bMy Plugin&8]", "&aHello")` |
-| `LogicParticles` | `box(...)`, `circle(...)`, `line(...)`: colored particles for one player, every version |
+| `LogicParticles` | `box(...)`, `circle(...)`, `line(...)`: colored particles for one player, every version. Since 0.3.0 also other particle types (`end_rod`, `flame`, ...), dust sizes and spacing |
 
 ## Testing
 Every version it's tagged for must pass the Testing Protocol: start a Paper server of that version with LogicLib + a plugin that uses it, and check the console has no errors.
