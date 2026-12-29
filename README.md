@@ -4,7 +4,7 @@ Shared code library for CosmicLogic's Paper plugins. Adds no gameplay on its own
 You only need it if one of CosmicLogic's plugins lists it as required.
 
 - Plugin name: `LogicLib` · Package: `com.cosmiclogic.logiclib.paper` · License: MIT
-- **One jar for Paper 1.12.2 → 26.3** (Java 8 bytecode, compiled against the 1.13.2 API, version-specific code is guarded)
+- **One jar for Paper 1.12.2 → 26.4.1** (Java 8 bytecode, compiled against the 1.13.2 API, version-specific code is guarded)
 - The Forge/NeoForge library is in `..\mod\` (a separate project and jar)
 
 ## Building
