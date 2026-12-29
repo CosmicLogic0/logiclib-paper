@@ -1,0 +1,27 @@
+# Updates the Minecraft versions listed on an already uploaded LogicLib Plugin file (the jar itself doesn't change).
+# Only list versions that jar passed its tests on. Run by hand only. dry_run (default) changes nothing.
+# Needs the CURSEFORGE_TOKEN secret.
+name: Update CurseForge versions
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: {description: "Only check, don't change anything", default: 'true'}
+      file_id: {description: 'CurseForge file id', required: true}
+      name: {description: 'File name shown on CurseForge', required: true}
+      versions: {description: 'Bukkit versions (names as CurseForge lists them)', default: '1.12 1.16 1.18.2 1.19.2 1.20.1 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4 26.4.1'}
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FILE_ID: ${{ inputs.file_id }}
+          NAME: ${{ inputs.name }}
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          python3 -c "import json, os; e = os.environ; json.dump([dict(host='dev.bukkit.org', project=1805825, fileID=int(e['FILE_ID']), displayName=e['NAME'], versions=e['VERSIONS'].split())], open('plan.json', 'w'))"
+          python3 ci/curseforge.py
